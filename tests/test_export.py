@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
+import torch
 
 from mariphony_ai.export.edge_onnx import export_foundation_onnx
 from mariphony_ai.models.foundation import FoundationConfig, FoundationModel
@@ -13,6 +14,7 @@ from mariphony_ai.models.foundation import FoundationConfig, FoundationModel
 
 def test_dynamic_int8_onnx_export_matches_torch(tmp_path: Path) -> None:
     """A small foundation model exports to a checked, numerically close ONNX."""
+    torch.manual_seed(0)
     model = FoundationModel(
         FoundationConfig(
             num_taxa=3,
