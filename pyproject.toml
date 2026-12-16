@@ -18,12 +18,16 @@ dependencies = [
     "onnx>=1.16",
     "onnxruntime>=1.18",
     "pydantic>=2.7",
+    "safetensors>=0.4",
     "scikit-learn>=1.4",
     "scipy>=1.12",
     "torch>=2.2",
     "torchaudio>=2.2",
     "uvicorn[standard]>=0.30",
 ]
+
+[project.scripts]
+mariphony-ai = "mariphony_ai.cli:main"
 
 [project.optional-dependencies]
 dev = [
@@ -69,5 +73,5 @@ warn_unreachable = true
 disable_error_code = ["import-untyped"]
 
 [[tool.mypy.overrides]]
-module = ["onnxruntime.*", "torchaudio.*"]
+module = ["onnxruntime.*", "safetensors.*", "torchaudio.*"]
 ignore_missing_imports = true

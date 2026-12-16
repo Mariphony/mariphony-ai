@@ -12,6 +12,8 @@ from mariphony_spec.ontology.loader import is_valid_code
 from mariphony_spec.schemas.recording import AcousticAnnotation, AnnotatorType
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from mariphony_ai.benchmarks.checkpoint import load_versioned_checkpoint
+from mariphony_ai.models.calibration import mc_dropout_predict
 from mariphony_ai.models.foundation import FoundationModel
 
 _MAX_SPECTROGRAM_CELLS = 1_048_576
@@ -62,31 +64,51 @@ class InferenceRequest(BaseModel):
 
 
 class InferenceResponse(BaseModel):
-    """Top predicted annotations, normalized embedding, and learned score."""
+    """Calibrated annotations, epistemic uncertainty, OOD flag, and embedding."""
 
     annotations: list[AcousticAnnotation]
     embedding: list[float]
     biodiversity_score: float = Field(ge=0.0, le=1.0)
+    calibrated_probabilities: dict[str, float]
+    temperature: float = Field(gt=0.0)
+    predictive_entropy: float = Field(ge=0.0, le=1.0)
+    epistemic_uncertainty: float = Field(ge=0.0)
+    is_ood_mystery: bool
 
 
-def create_app(model: FoundationModel | None = None) -> FastAPI:
+def create_app(
+    model: FoundationModel | None = None,
+    *,
+    temperature: float = 1.0,
+    mc_samples: int = 8,
+    ood_entropy_threshold: float = 0.78,
+    ood_uncertainty_threshold: float = 0.08,
+) -> FastAPI:
     """Create the inference API, loading configured weights when available.
 
-    If no model is passed, ``MARIPHONY_AI_CHECKPOINT`` may name a checkpoint
-    produced by :meth:`FoundationModel.save_checkpoint`. Without either, the
-    API starts normally and reports inference as unavailable.
+    If no model is passed, ``MARIPHONY_AI_CHECKPOINT`` may name either a legacy
+    ``.pt`` checkpoint produced by :meth:`FoundationModel.save_checkpoint` or a
+    versioned ``.card.json`` bundle written by
+    :func:`mariphony_ai.benchmarks.checkpoint.save_versioned_checkpoint`
+    (which also loads the fitted calibration temperature).
     """
     checkpoint_path = os.environ.get("MARIPHONY_AI_CHECKPOINT")
+    active_temperature = float(temperature)
     if model is None and checkpoint_path:
-        model = FoundationModel.load_checkpoint(Path(checkpoint_path), map_location="cpu")
+        ckpt = Path(checkpoint_path)
+        if ckpt.name.endswith(".card.json"):
+            model, card = load_versioned_checkpoint(ckpt, map_location="cpu")
+            active_temperature = card.temperature
+        else:
+            model = FoundationModel.load_checkpoint(ckpt, map_location="cpu")
     if model is not None:
         model.eval()
     inference_model = model
 
     application = FastAPI(
         title="Mariphony AI API",
-        description="Physics-informed underwater acoustic inference.",
-        version="0.1.0",
+        description="Physics-informed underwater acoustic inference with calibrated uncertainty.",
+        version="0.2.0",
     )
     cors_raw = os.environ.get(
         "MARIPHONY_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
@@ -132,11 +154,17 @@ def create_app(model: FoundationModel | None = None) -> FastAPI:
             )
 
         values = torch.tensor(payload.spectrogram, dtype=torch.float32).unsqueeze(0)
-        with torch.inference_mode():
-            output = inference_model(values, mask_ratio=0.0)
-            probabilities = torch.softmax(output.class_logits, dim=-1)[0]
-            annotation_count = min(payload.max_annotations, inference_model.num_taxa)
-            confidence, indices = torch.topk(probabilities, k=annotation_count)
+        prediction = mc_dropout_predict(
+            inference_model,
+            values,
+            temperature=active_temperature,
+            n_samples=mc_samples,
+            ood_entropy_threshold=ood_entropy_threshold,
+            ood_uncertainty_threshold=ood_uncertainty_threshold,
+        )
+        probabilities = torch.tensor(prediction.calibrated_probabilities, dtype=torch.float32)
+        annotation_count = min(payload.max_annotations, inference_model.num_taxa)
+        confidence, indices = torch.topk(probabilities, k=annotation_count)
         annotations = [
             AcousticAnnotation(
                 start_time_s=payload.start_time_s,
@@ -155,10 +183,23 @@ def create_app(model: FoundationModel | None = None) -> FastAPI:
                 strict=True,
             )
         ]
+        calibrated_map = {
+            code: float(prob)
+            for code, prob in zip(
+                payload.taxon_codes,
+                prediction.calibrated_probabilities,
+                strict=True,
+            )
+        }
         return InferenceResponse(
             annotations=annotations,
-            embedding=output.embedding[0].tolist(),
-            biodiversity_score=float(output.biodiversity_score[0]),
+            embedding=prediction.embedding,
+            biodiversity_score=prediction.biodiversity_score,
+            calibrated_probabilities=calibrated_map,
+            temperature=prediction.temperature,
+            predictive_entropy=prediction.predictive_entropy,
+            epistemic_uncertainty=prediction.epistemic_uncertainty,
+            is_ood_mystery=prediction.is_ood_mystery,
         )
 
     return application
