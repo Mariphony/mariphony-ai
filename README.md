@@ -1,34 +1,26 @@
 # mariphony-ai
 
-**Physics-informed marine bioacoustic self-supervised foundation model, 3-stem source separator, Bayesian density estimator, acoustic meteorology inverter, and INT8 ONNX edge exporter.**
+<p>
+  <img src="https://img.shields.io/badge/release-v0.1.1-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="v0.1.1" />
+  <img src="https://img.shields.io/badge/service-FastAPI%20%3A8002-0F0F12?style=flat-square&labelColor=09090B&color=A78BFA" alt="FastAPI :8002" />
+  <img src="https://img.shields.io/badge/edge-INT8%20ONNX-0F0F12?style=flat-square&labelColor=09090B&color=10B981" alt="INT8 ONNX" />
+  <img src="https://img.shields.io/badge/license-Apache--2.0-0F0F12?style=flat-square&labelColor=09090B&color=A1A1AA" alt="Apache-2.0" />
+</p>
 
-Marine bioacoustic ML models often overfit to local hydrophone coloration, break under shifting ocean pH/propagation conditions, or conflate snapping-shrimp and vessel noise with biodiversity indices. `mariphony-ai` couples `mariphony-physics` propagation and pH domain-shift augmentation with Per-Channel Energy Normalization (PCEN), a Masked Spectrogram Autoencoder backbone, 3-stem (`biophony / geophony / anthrophony`) separation, Gamma–Poisson population density inference, Wenz/Nystuen weather inversion, and INT8 quantized ONNX export for edge deployment on `mariphony-hw`.
+**Physics-informed marine bioacoustic SSL foundation model, 3-stem source separator, Gamma–Poisson density estimator, Wenz/Nystuen acoustic meteorology, and INT8 ONNX edge exporter.**
+
+![AI Workbench showing Gamma-Poisson posterior, ecoacoustic indices, and 3-stem mixer](docs/assets/ai-workbench.png)
+
+Marine bioacoustic ML models often break under shifting ocean pH/propagation conditions or conflate snapping-shrimp and vessel noise with biodiversity. `mariphony-ai` couples `mariphony-physics` domain-shift augmentation with Per-Channel Energy Normalization (PCEN), a Masked Spectrogram Autoencoder backbone, 3-stem separation, Bayesian density inference, and quantized INT8 ONNX export for `mariphony-hw`.
 
 ---
 
-## Visual Overview
+## Scientific Figures & Live Demo
 
-### Live AI Workbench
-![AI Workbench showing Gamma-Poisson posterior, ecoacoustic indices with bias flags, and 3-stem source mixer](docs/assets/ai-workbench.png)
-*Live `mariphony-studio` AI Workbench connected to `mariphony-ai :8002`: Gamma–Poisson density posterior with 95% credible interval, ecoacoustic index bias screening (snapping shrimp / vessel contamination), acoustic meteorology, and 3-stem playback mixer.*
-
-### Acoustic Meteorology & 3-Stem Energy Partition
 ![Wenz ambient wind noise spectra and 3-stem bio/geo/anthro separation overview](docs/assets/wenz_meteorology_inversion.png)
 *Calibrated Wenz wind-speed inversion curves (`500 Hz–5 kHz`) alongside broadband energy partitioning across Biophony, Geophony, and Anthrophony stems.*
 
----
-
-## Architecture
-
-```mermaid
-flowchart LR
-    PHY["mariphony-physics<br/>Propagation & pH Shift"] --> AUG["augment/physics_augment.py<br/>PCEN + Acoustic Augmentation"]
-    AUG --> SSL["models/foundation.py<br/>Masked Spectrogram Autoencoder"]
-    SSL --> SEP["models/separator.py<br/>3-Stem Bio / Geo / Anthro"]
-    SSL --> ONNX["export/edge_onnx.py<br/>Dynamic INT8 ONNX Export"]
-    SEP --> ANA["analytics/<br/>Ecoacoustic Indices · Density · Wenz/Nystuen"]
-    SSL & ANA --> API["FastAPI :8002<br/>/health · /v1/inference/annotations"]
-```
+![Live Sound Vault & AI Workbench Demo](docs/assets/demo-vault-ai.gif)
 
 ---
 
@@ -37,18 +29,21 @@ flowchart LR
 ```bash
 uv sync --extra dev
 uv run pytest -q
-
-# Start AI inference service on port 8002
 uv run uvicorn api.main:app --host 127.0.0.1 --port 8002
 ```
 
+<details>
+<summary><strong>REST API Endpoints &amp; Python Modules (<code>:8002</code>)</strong></summary>
+
 | Endpoint / Module | Purpose |
 | :--- | :--- |
-| `GET /health` | Reports service status and `inference_ready` checkpoint availability |
-| `POST /v1/inference/annotations` | Scores spectrogram frames and returns `mariphony-spec` acoustic annotations |
+| `GET /health` | Service status and `inference_ready` checkpoint availability |
+| `POST /v1/inference/annotations` | Scores spectrogram frames and returns `mariphony-spec` annotations |
 | `mariphony_ai.analytics.density` | Conjugate Gamma–Poisson passive acoustic animal density estimator |
 | `mariphony_ai.analytics.met_cryo` | Wenz wind-speed and Nystuen rainfall-rate acoustic inversion |
-| `mariphony_ai.export.edge_onnx` | Exports quantized INT8 ONNX graphs matching PyTorch inference for `mariphony-hw` |
+| `mariphony_ai.export.edge_onnx` | Exports quantized INT8 ONNX graphs verified against PyTorch inference |
+
+</details>
 
 ---
 
@@ -65,18 +60,4 @@ uv run uvicorn api.main:app --host 127.0.0.1 --port 8002
 
 ---
 
-## Mariphony Ecosystem
-
-Part of the 8-repository [**Mariphony**](https://github.com/Mariphony) ecosystem:
-[`mariphony-spec`](https://github.com/Mariphony/mariphony-spec) ·
-[`mariphony-physics`](https://github.com/Mariphony/mariphony-physics) ·
-[`mariphony-vault`](https://github.com/Mariphony/mariphony-vault) ·
-[**`mariphony-ai`**](https://github.com/Mariphony/mariphony-ai) ·
-[`mariphony-twin`](https://github.com/Mariphony/mariphony-twin) ·
-[`mariphony-policy`](https://github.com/Mariphony/mariphony-policy) ·
-[`mariphony-hw`](https://github.com/Mariphony/mariphony-hw) ·
-[`mariphony-studio`](https://github.com/Mariphony/mariphony-studio)
-
-## License
-
-Licensed under the [Apache License 2.0](LICENSE).
+**Mariphony Ecosystem:** [`mariphony-spec`](https://github.com/Mariphony/mariphony-spec) · [`mariphony-physics`](https://github.com/Mariphony/mariphony-physics) · [`mariphony-vault`](https://github.com/Mariphony/mariphony-vault) · [**`mariphony-ai`**](https://github.com/Mariphony/mariphony-ai) · [`mariphony-twin`](https://github.com/Mariphony/mariphony-twin) · [`mariphony-policy`](https://github.com/Mariphony/mariphony-policy) · [`mariphony-hw`](https://github.com/Mariphony/mariphony-hw) · [`mariphony-studio`](https://github.com/Mariphony/mariphony-studio) · [Apache-2.0](LICENSE)
