@@ -252,7 +252,7 @@ name = "cuda-bindings"
 version = "13.5.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cuda-pathfinder" },
+    { name = "cuda-pathfinder", marker = "python_full_version < '3.15'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/dd/4c/55740a55de40c489b337dd52001786738b9466dbc9a2c914c6ca22b00545/cuda_bindings-13.5.1-cp311-cp311-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:4b9d751665e4b9ab5e3a37b6499b8e0114d238456b0d111f71074b84541f468d", size = 7428321, upload-time = "2026-12-08T01:03:19.105Z" },
@@ -776,9 +776,9 @@ dev = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27" },
-    { name = "mariphony-physics", editable = "../mariphony-physics" },
-    { name = "mariphony-spec", editable = "../mariphony-spec" },
-    { name = "mariphony-vault", editable = "../mariphony-vault" },
+    { name = "mariphony-physics", git = "https://github.com/Mariphony/mariphony-physics.git" },
+    { name = "mariphony-spec", git = "https://github.com/Mariphony/mariphony-spec.git" },
+    { name = "mariphony-vault", git = "https://github.com/Mariphony/mariphony-vault.git" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "onnx", specifier = ">=1.16" },
@@ -798,7 +798,7 @@ provides-extras = ["dev"]
 [[package]]
 name = "mariphony-physics"
 version = "0.1.0"
-source = { editable = "../mariphony-physics" }
+source = { git = "https://github.com/Mariphony/mariphony-physics.git#40b31ed8338e983aa3f09e68c6c1473e3ffcf93d" }
 dependencies = [
     { name = "mariphony-spec" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -808,26 +808,10 @@ dependencies = [
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
 
-[package.metadata]
-requires-dist = [
-    { name = "fastapi", marker = "extra == 'api'", specifier = ">=0.115" },
-    { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27" },
-    { name = "mariphony-spec", editable = "../mariphony-spec" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10" },
-    { name = "numpy", specifier = ">=1.26" },
-    { name = "pydantic", specifier = ">=2.7" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.2" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
-    { name = "scipy", specifier = ">=1.11" },
-    { name = "scipy-stubs", marker = "extra == 'dev'", specifier = ">=1.11" },
-    { name = "uvicorn", extras = ["standard"], marker = "extra == 'api'", specifier = ">=0.30" },
-]
-provides-extras = ["api", "dev"]
-
 [[package]]
 name = "mariphony-spec"
 version = "0.1.0"
-source = { editable = "../mariphony-spec" }
+source = { git = "https://github.com/Mariphony/mariphony-spec.git#65b55436ddd3a6e0c9620f2799a5980a411c9dfc" }
 dependencies = [
     { name = "jsonschema" },
     { name = "pydantic" },
@@ -835,25 +819,10 @@ dependencies = [
     { name = "typer" },
 ]
 
-[package.metadata]
-requires-dist = [
-    { name = "jsonschema", specifier = ">=4.22" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10" },
-    { name = "pydantic", specifier = ">=2.7" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.2" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
-    { name = "pyyaml", specifier = ">=6.0" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
-    { name = "typer", specifier = ">=0.12" },
-    { name = "types-jsonschema", marker = "extra == 'dev'", specifier = ">=4.22" },
-    { name = "types-pyyaml", marker = "extra == 'dev'", specifier = ">=6.0" },
-]
-provides-extras = ["dev"]
-
 [[package]]
 name = "mariphony-vault"
 version = "0.1.0"
-source = { editable = "../mariphony-vault" }
+source = { git = "https://github.com/Mariphony/mariphony-vault.git#91d5952e64cd058e3a4fa7f1197f0eaecf04548a" }
 dependencies = [
     { name = "fastapi" },
     { name = "mariphony-physics" },
@@ -871,30 +840,6 @@ dependencies = [
     { name = "zarr", version = "3.1.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "zarr", version = "3.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-
-[package.metadata]
-requires-dist = [
-    { name = "fastapi", specifier = ">=0.115" },
-    { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27" },
-    { name = "mariphony-physics", editable = "../mariphony-physics" },
-    { name = "mariphony-spec", editable = "../mariphony-spec" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10" },
-    { name = "numpy", specifier = ">=1.26" },
-    { name = "psycopg", extras = ["binary"], marker = "extra == 'postgres'", specifier = ">=3.2" },
-    { name = "pydantic", specifier = ">=2.7" },
-    { name = "pystac", specifier = ">=1.11" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.2" },
-    { name = "python-multipart", specifier = ">=0.0.9" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
-    { name = "scipy", specifier = ">=1.12" },
-    { name = "scipy-stubs", marker = "extra == 'dev'", specifier = ">=1.12" },
-    { name = "soundfile", specifier = ">=0.12.1" },
-    { name = "sqlalchemy", specifier = ">=2.0" },
-    { name = "types-jsonschema", marker = "extra == 'dev'", specifier = ">=4.22" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
-    { name = "zarr", specifier = ">=2.18.7,<4" },
-]
-provides-extras = ["postgres", "dev"]
 
 [[package]]
 name = "markdown-it-py"

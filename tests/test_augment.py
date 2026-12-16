@@ -94,3 +94,16 @@ def test_pcen_is_nearly_gain_invariant_and_differentiable() -> None:
     torch.autograd.backward(normalized.mean())
     assert energy.grad is not None
     assert torch.isfinite(energy.grad).all()
+
+
+def test_equal_distance_and_reference_distance_gives_zero_loss() -> None:
+    sample_rate_hz = 4096.0
+    time_s = torch.arange(4096, dtype=torch.float64) / sample_rate_hz
+    sig = torch.sin(2.0 * math.pi * 512.0 * time_s)
+    out = PhysicsDomainAugment()(
+        sig,
+        sample_rate_hz=sample_rate_hz,
+        distance_m=500.0,
+        reference_distance_m=500.0,
+    )
+    assert torch.allclose(out, sig, atol=1e-10)

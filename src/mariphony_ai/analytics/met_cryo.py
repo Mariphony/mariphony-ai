@@ -16,8 +16,9 @@ Wenz, G. M. (1962), “Acoustic ambient noise in the ocean: spectra and
 sources,” J. Acoust. Soc. Am. 34, 1936-1956.
 Knudsen, V. O., Alford, R. S., and Emling, J. W. (1948), “Underwater ambient
 noise,” J. Mar. Res. 7, 410-429.
-Nystuen, J. A. (2001), “Listening to the rain,” J. Acoust. Soc. Am. 109,
-155-163; Nystuen et al. (2003), J. Geophys. Res. 108(D8), 8380,
+Nystuen, J. A. (2001), “Listening to raindrops from underwater: An acoustic
+disdrometer,” J. Atmos. Oceanic Technol. 18(10), 1640-1657; Nystuen, J. A.
+and Amitai, E. (2003), J. Geophys. Res. 108(D8), 8378,
 doi:10.1029/2001JD001481.
 """
 

@@ -56,9 +56,17 @@ def _absorption_lookup(
     lookup_hz = np.geomspace(200.0, nyquist_hz, num=256)
     absorption_db_km = tuple(
         sound_absorption_db_per_km(
-            temperature_c=temperature_c,
-            salinity_psu=salinity_psu,
-            depth_m=depth_m,
+            temperature_c=(
+                max(0.0, temperature_c)
+                if float(frequency_hz) > 500_000.0
+                else min(22.0, temperature_c)
+            ),
+            salinity_psu=(
+                salinity_psu
+                if float(frequency_hz) > 500_000.0
+                else min(35.0, max(30.0, salinity_psu))
+            ),
+            depth_m=depth_m if float(frequency_hz) > 500_000.0 else min(3500.0, depth_m),
             frequency_hz=float(frequency_hz),
             ph=ph,
         )
@@ -137,7 +145,8 @@ class PhysicsDomainAugment(nn.Module):
             right=alpha_db_km[-1],
         )
         absorption_at_bins[bins_hz < 200.0] = 0.0
-        total_loss_db = spreading_loss + absorption_at_bins * (distance_m / 1000.0)
+        path_distance_km = (distance_m - reference_distance_m) / 1000.0
+        total_loss_db = spreading_loss + absorption_at_bins * path_distance_km
         amplitude_gain = torch.as_tensor(
             np.power(10.0, -total_loss_db / 20.0),
             dtype=waveform_pa.dtype,

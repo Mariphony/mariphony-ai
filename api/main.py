@@ -7,6 +7,7 @@ from pathlib import Path
 
 import torch
 from fastapi import FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from mariphony_spec.ontology.loader import is_valid_code
 from mariphony_spec.schemas.recording import AcousticAnnotation, AnnotatorType
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -86,6 +87,17 @@ def create_app(model: FoundationModel | None = None) -> FastAPI:
         title="Mariphony AI API",
         description="Physics-informed underwater acoustic inference.",
         version="0.1.0",
+    )
+    cors_raw = os.environ.get(
+        "MARIPHONY_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+    )
+    cors_origins = [origin.strip() for origin in cors_raw.split(",") if origin.strip()]
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
 
     @application.get("/health", response_model=APIHealth, tags=["service"])
