@@ -1,7 +1,7 @@
 # mariphony-ai
 
 <p>
-  <img src="https://img.shields.io/badge/release-v0.2.0--dev-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="v0.2.0-dev" />
+  <img src="https://img.shields.io/badge/release-v0.2.0--dev-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="v0.2.0-dev" /> [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25317151.svg)](https://doi.org/10.5281/zenodo.25317151)
   <img src="https://img.shields.io/badge/service-FastAPI%20%3A8002-0F0F12?style=flat-square&labelColor=09090B&color=A78BFA" alt="FastAPI :8002" />
   <img src="https://img.shields.io/badge/uncertainty-TempScaling%20%2B%20MC--Dropout-0F0F12?style=flat-square&labelColor=09090B&color=F59E0B" alt="Calibrated Uncertainty" />
   <img src="https://img.shields.io/badge/edge-INT8%20ONNX%20%2F%20safetensors-0F0F12?style=flat-square&labelColor=09090B&color=10B981" alt="INT8 ONNX / safetensors" />
