@@ -1,0 +1,32 @@
+{
+  "title": "mariphony-ai: Physics-Informed Marine Bioacoustic SSL, Separation & Calibration",
+  "description": "Physics-informed marine bioacoustic self-supervised learning, PCEN normalization, 3-stem Bio/Geo/Anthro source separation (SI-SDR), post-hoc Temperature Scaling + OOD mystery uncertainty, Wenz/Nystuen meteorology inversion, and INT8 ONNX export.",
+  "upload_type": "software",
+  "version": "0.2.0",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Saravanan, Anbu",
+      "affiliation": "Mariphony (GitHub: @Alphalite07)"
+    }
+  ],
+  "keywords": [
+    "bioacoustics",
+    "self-supervised-learning",
+    "source-separation",
+    "temperature-scaling",
+    "onnx"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Mariphony/mariphony-ai",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://mariphony.github.io",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}
